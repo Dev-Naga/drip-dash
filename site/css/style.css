@@ -389,3 +389,4 @@ canvas.mascot { width: 92px; height: auto; display: block; margin: 4px auto 0; }
 .over-rank[data-kind=bad] { color: var(--danger); }
 .over-rank[data-kind=busy] { color: var(--muted); }
 .board-body .retry { margin-top: 8px; }
+.trail-list li.locked button { opacity: .8; }

@@ -1,12 +1,12 @@
 // Drip Run — UI controller: screens, controls (keys / swipe / click), registration, run tickets, scores, worlds.
 // Drip Run scripts load with a ?v= tag (see run/index.html) so a deploy never mixes old and new files from the browser cache. Bump it on every change.
-import { api, store, currentMonth, monthLabel } from './api.js?v=wr25';
+import { api, store, currentMonth, monthLabel } from './api.js?v=wr26';
 import { LIVE } from './config.js';
-import { sfx, ambience } from './audio.js?v=wr25';
+import { sfx, ambience } from './audio.js?v=wr26';
 import { mountBoard } from './board.js';
 import { enhanceRegistration, linkDetails } from './company.js';
 import { enhanceName, nameProblem } from './names.js';
-import { PROJECTS, photoSources } from './run-projects.js?v=wr25';
+import { PROJECTS, photoSources } from './run-projects.js?v=wr26';
 
 const $ = (s) => document.querySelector(s);
 const screens = ['title', 'howto', 'register', 'rename', 'over', 'board', 'pause', 'nogl', 'project', 'collection'];
@@ -16,6 +16,12 @@ let player = store.get('dripdash.player');       // shared sign-up across every 
 let skipped = false, run = null, pendingResult = null, lastScreen = 'title', afterRegister = null;
 let game = null, ZONES = [], COMING = [];
 const worldLabel = (z) => `World ${z.pos + 1} of ${ZONES.length}`;
+// a world counts as discovered once it has been played (reached in a run); previewing it doesn't count
+const playedWorlds = () => new Set(store.get('wrun.zones', []));
+function markPlayed(id) {
+  const seen = playedWorlds();
+  if (!seen.has(id)) { seen.add(id); store.set('wrun.zones', [...seen]); renderCount(); }
+}
 const lapLabel = (lap) => (lap > 0 ? `Lap ${lap + 1} · ` : '');
 const monthDay = (iso) => new Date(iso).toLocaleDateString('en-US', { month: 'long', day: 'numeric', timeZone: 'America/Chicago' });
 
@@ -65,7 +71,7 @@ async function boot() {
   try {
     const test = document.createElement('canvas');
     if (!(test.getContext('webgl2') || test.getContext('webgl'))) throw new Error('no webgl');
-    const mod = await import('./run-game.js?v=wr25');
+    const mod = await import('./run-game.js?v=wr26');
     // this month's worlds come from the server (private.worlds); the game skips ids it has no scenery for
     let list = null;
     try { list = await api.worlds(); } catch (e) { console.warn('Could not load the world schedule, using the launch worlds:', e.message); }
@@ -74,7 +80,7 @@ async function boot() {
     COMING = (list || []).filter((w) => w.state === 'coming' && w.release_at && mod.KNOWN_WORLDS.includes(w.id) && !ZONES.some((z) => z.id === w.id));
     game = new mod.WaterRun($('#game'), {
       onGameOver: (r) => onGameOver(r),
-      onZone: (z) => { stopCard(z, game.lap); },
+      onZone: (z) => { markPlayed(z.id); stopCard(z, game.lap); },
       onDeliver: (z, n) => { pop(n === 3 ? `💧 ${cap(z.supply)} running! 3/3` : `💧 Water delivered: ${z.supply} ${n}/3 · +150`); flashTank('good'); },
       onStopComplete: (z) => setTimeout(() => pop(`⛲ ${z.short} fully supplied! +300`), 900),
       onDry: () => { pop('Not enough water! Collect drops 💧 to fill the tank'); flashTank('bad'); },
@@ -322,7 +328,6 @@ function openProject(id, fromRun) {
   const p = PROJECTS.find((x) => x.id === id); if (!p) return;
   projectFromRun = !!fromRun;
   if (fromRun && game) game.pause();
-  const found = new Set(store.get('wrun.projects', [])); found.add(id); store.set('wrun.projects', [...found]); renderCount();
   const z = ZONES.find((x) => x.id === id);
   $('#pj-stop').textContent = z ? worldLabel(z) : 'Coming soon';
   $('#pj-name').textContent = p.name;
@@ -346,14 +351,14 @@ $('#pj-close').onclick = () => {
   else show(lastScreen);
 };
 function renderCount() {
-  const found = new Set(store.get('wrun.projects', []));
+  const found = playedWorlds();
   $('#proj-count').textContent = ZONES.filter((z) => found.has(z.id)).length;
   $('#proj-total').textContent = ZONES.length || 4;
 }
 function openCollection() {
-  const found = new Set(store.get('wrun.projects', []));
-  const live = ZONES.map((z) => `<li class="${found.has(z.id) ? 'got' : ''}"><button data-proj="${z.id}"><span class="tl-n">${z.pos + 1}</span><span><b>${z.name}</b><small>${found.has(z.id) ? 'Discovered' : 'Not discovered yet (tap to preview)'}</small></span></button></li>`);
-  const soon = COMING.map((w) => `<li class="locked"><div class="tl-lock"><span class="tl-n" aria-hidden="true">🔒</span><span><b>${w.name}</b><small>New world · opens ${monthDay(w.release_at)}</small></span></div></li>`);
+  const found = playedWorlds();
+  const live = ZONES.map((z) => `<li class="${found.has(z.id) ? 'got' : ''}"><button data-proj="${z.id}"><span class="tl-n">${z.pos + 1}</span><span><b>${z.name}</b><small>${found.has(z.id) ? '✔ Discovered' : 'Tap to preview'}</small></span></button></li>`);
+  const soon = COMING.map((w) => `<li class="locked"><button data-proj="${w.id}"><span class="tl-n" aria-hidden="true">🔒</span><span><b>${w.name}</b><small>Opens ${monthDay(w.release_at)} · Tap to preview</small></span></button></li>`);
   $('#trail-list').innerHTML = live.concat(soon).join('');
   $('#trail-list').querySelectorAll('[data-proj]').forEach((b) => (b.onclick = () => openProject(b.dataset.proj, false)));
   show('collection');

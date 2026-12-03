@@ -4,7 +4,7 @@ import { api, currentMonth, monthLabel } from './api.js';
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const medal = (r) => (r === 1 ? '🥇' : r === 2 ? '🥈' : r === 3 ? '🥉' : r);
 
-// Drip Run leaderboard: each player's best single run (this month, all-time), companies, past winners.
+// Drip Run leaderboard: each player's best single run (this month, all-time) and past winners.
 export function mountBoard(root, { me = null } = {}) {
   const month = currentMonth();
   const flow = false;
@@ -12,7 +12,6 @@ export function mountBoard(root, { me = null } = {}) {
     <div class="tabs" role="tablist">
       <button role="tab" data-tab="month" aria-selected="true">${esc(monthLabel(month).split(' ')[0])}</button>
       <button role="tab" data-tab="all">All-Time</button>
-      <button role="tab" data-tab="companies">Companies</button>
       <button role="tab" data-tab="winners">Past Winners</button>
     </div>
     <div class="board-body" aria-live="polite"></div>`;
@@ -37,17 +36,6 @@ export function mountBoard(root, { me = null } = {}) {
               <span class="sc">${Number(r.score).toLocaleString()}</span>
             </li>`).join('')}</ol>`
           : `<p class="muted center">No scores yet this ${tab === 'month' ? 'month' : 'season'}. Be the first!</p>`;
-      } else if (tab === 'companies') {
-        const rows = await api.companies('month');
-        body.innerHTML = rows.length ? `
-          <p class="muted small">Team score = sum of each company's top 3 players this month.</p>
-          <ol class="rows">${rows.map((r) => `
-            <li class="${r.rank <= 3 ? 'top' : ''}">
-              <span class="rk">${medal(r.rank)}</span>
-              <span class="who"><b>${esc(r.company)}</b><small>${r.players} player${r.players === 1 ? '' : 's'}</small></span>
-              <span class="sc">${Number(r.total).toLocaleString()}</span>
-            </li>`).join('')}</ol>`
-          : '<p class="muted center">No company scores yet.</p>';
       } else {
         const rows = await api.winners();
         if (!rows.length) { body.innerHTML = '<p class="muted center">Winners appear here after the first month closes.</p>'; return; }
