@@ -1,6 +1,6 @@
 # Drip Run
 
-**Play:** https://drip-dash-nine.vercel.app/ · **Leaderboard:** https://drip-dash-nine.vercel.app/leaderboard.html
+**Play:** https://games.incontrolwatersystems.com/ · **Leaderboard:** https://games.incontrolwatersystems.com/leaderboard.html
 
 Drip Run is the site's only game: an endless 3D, three-lane runner along **the Water Trail**. Each **world** is a real project from the [inCon-trol gallery](https://incontrolwatersystems.com/gallery). The run loops through the worlds that are live this month (4 at launch, one more on the 1st of each month, set in the database: see section 2a of the admin guide) for as long as Drip survives. There is no finish line; the HUD shows the lap and "World n of N".
 

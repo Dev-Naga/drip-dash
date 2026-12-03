@@ -125,7 +125,7 @@ Only people you invite to the Supabase project can see emails. The public websit
 ### a) Newsletter link (pre-fills the player's details)
 Clicking a link in an email (Outlook or any other mail app) doesn't tell a website who you are. The only way to pass details is to put them in the link with your email tool's personalization tokens. **Prefer the `#` form**: everything after `#` stays in the reader's browser and is never sent to any web server or log.
 ```
-https://drip-dash-nine.vercel.app/?utm_source=newsletter&utm_campaign=2026-11#email={{ contact.email }}&name={{ contact.firstname }}&company={{ contact.company }}
+https://games.incontrolwatersystems.com/?utm_source=newsletter&utm_campaign=2026-11#email={{ contact.email }}&name={{ contact.firstname }}&company={{ contact.company }}
 ```
 (`?email=…` also works, but then the address can end up in server logs.)
 

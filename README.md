@@ -6,12 +6,12 @@ The earlier games (Drip Dash runner, Bring Back the Flow, Splash Escape) are ret
 
 | | URL |
 |---|---|
-| **Game link (share this one)** | **https://drip-dash-nine.vercel.app/** |
-| Leaderboard | https://drip-dash-nine.vercel.app/leaderboard.html |
-| Rules & privacy | https://drip-dash-nine.vercel.app/rules.html |
+| **Game link (share this one)** | **https://games.incontrolwatersystems.com/** |
+| Leaderboard | https://games.incontrolwatersystems.com/leaderboard.html |
+| Rules & privacy | https://games.incontrolwatersystems.com/rules.html |
 
 > **Status: LIVE** with the shared Supabase leaderboard.
-> - Site (Vercel): https://drip-dash-nine.vercel.app. Old addresses `/run/`, `/flow/` and `/splash/` redirect to `/` (permanent redirects in `vercel.json`).
+> - Site (Vercel): https://games.incontrolwatersystems.com (custom domain; DNS is a CNAME in the company's Cloudflare, DNS only). The old Vercel address https://drip-dash-nine.vercel.app redirects here (Vercel → Settings → Domains). Old paths `/run/`, `/flow/` and `/splash/` redirect to `/` (permanent redirects in `vercel.json`).
 > - Old address https://dev-naga.github.io/drip-dash/ only redirects here (`?query` and `#hash` kept). Its files are in `redirect/`.
 > - Database: Supabase project "Games" (`kkhjnjwmhpzxnqjtprzw`). Admin views (`admin.*`) are in the Supabase SQL editor; see [docs/ADMIN_GUIDE.md](docs/ADMIN_GUIDE.md).
 
